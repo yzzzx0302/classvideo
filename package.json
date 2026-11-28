@@ -1,0 +1,19 @@
+{
+  "name": "classroom-smart-qa",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "server"
+  ],
+  "scripts": {
+    "build:shared": "tsc -p packages/shared",
+    "dev:server": "npm run dev -w server",
+    "dev:mobile": "npm run dev -w apps/mobile",
+    "dev:admin": "npm run dev -w apps/admin"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}
