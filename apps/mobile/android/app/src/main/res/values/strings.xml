@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ClassVideo</string>
+    <string name="title_activity_main">ClassVideo</string>
+    <string name="package_name">com.example.classvideo</string>
+    <string name="custom_url_scheme">com.example.classvideo</string>
+</resources>

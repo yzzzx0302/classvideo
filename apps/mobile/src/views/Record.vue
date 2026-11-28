@@ -4,7 +4,7 @@
     <div class="panel">
       <div class="timer">{{ formatted }}</div>
       <div class="meta">课程：{{ course?.title || '加载中…' }}</div>
-      <div class="meta">已上传分片：{{ chunkCount }}</div>
+      <div class="meta">分片：已同步 {{ upload.synced }} · 待上传 {{ upload.pending }} · 失败 {{ upload.failed }}</div>
       <van-progress v-if="recording" :percentage="progress" />
     </div>
 
@@ -29,26 +29,37 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { showToast } from 'vant';
 import { Course, Mark } from '@cqa/shared';
 import { api, currentStudentId } from '../api/client';
 import { useRecorder } from '../composables/useRecorder';
+import { createUploadQueue, UploadQueueState } from '../composables/uploadQueue';
 
 const router = useRouter();
 const course = ref<Course | null>(null);
 const marks = ref<Mark[]>([]);
 
-const { recording, paused, elapsed, chunkCount, supported, start, pause, resume, stop } = useRecorder({
+const upload = ref<UploadQueueState>({ pending: 0, synced: 0, failed: 0 });
+
+const uploadQueue = createUploadQueue(
+  (payload) => {
+    if (!course.value) throw new Error('course not ready');
+    return api.uploadChunk(course.value.id, payload);
+  },
+  {
+    baseDelayMs: 1000,
+    onStateChange: (state) => {
+      upload.value = state;
+    },
+  },
+);
+
+const { recording, paused, elapsed, supported, start, pause, resume, stop } = useRecorder({
   chunkSeconds: 30,
-  onChunk: async (_blob, seq, startSec, endSec) => {
-    if (!course.value) return;
-    try {
-      await api.uploadChunk(course.value.id, { seq, startSec, endSec });
-    } catch {
-      showToast('分片上传失败，将在恢复网络后重试');
-    }
+  onChunk: (_blob, seq, startSec, endSec) => {
+    uploadQueue.enqueue({ seq, startSec, endSec });
   },
 });
 
@@ -89,10 +100,19 @@ function goQa(markId: string): void {
   router.push('/qa/' + markId);
 }
 
+function handleOnline(): void {
+  uploadQueue.flush();
+}
+
 onMounted(async () => {
   if (!supported.value) showToast('当前浏览器不支持录音，可用桌面浏览器演示');
+  window.addEventListener('online', handleOnline);
   const list = await api.getCourses();
   course.value = list[0] ?? null;
+});
+
+onUnmounted(() => {
+  window.removeEventListener('online', handleOnline);
 });
 </script>
 

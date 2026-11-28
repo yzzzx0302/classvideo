@@ -6,7 +6,7 @@ import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/**', '**/dist/**', '**/*.d.ts', '**/data/db.json', '**/*.log'],
+    ignores: ['**/node_modules/**', '**/dist/**', '**/*.d.ts', '**/data/db.json', '**/*.log', 'apps/mobile/android/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

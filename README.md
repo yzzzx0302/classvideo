@@ -81,8 +81,35 @@ npm run dev:admin    # 管理端
 openspec validate classroom-smart-qa-mvp --type change --no-interactive
 ```
 
+## 测试
+
+```bash
+npm test -w apps/mobile
+```
+
+覆盖学生端上传队列的弱网行为：顺序上传、失败重试、超过重试上限、状态上报。
+
+## 移动端打包（Android）
+
+已接入 Capacitor，Android 工程位于 `apps/mobile/android`。
+
+```bash
+# 1. 构建 web 资源
+npm run build -w apps/mobile
+
+# 2. 同步到 Android 工程
+npx --prefix apps/mobile cap sync android
+
+# 3. 构建 APK（需要 JDK 21 与 Android SDK）
+cd apps/mobile/android
+gradlew.bat assembleDebug        # macOS / Linux 用 ./gradlew assembleDebug
+```
+
+产物路径：`apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk`，构建产物已在 `.gitignore` 中排除。
+
+> 注意：Gradle 8 不支持 Java 25，本机 JDK 过新会报 `Unsupported class file major version 69`，请使用 JDK 21，并在构建前设置 `JAVA_HOME` 与 `ANDROID_HOME`。
+
 ## 注意事项
 
 - 录音涉及师生隐私：正式使用前需页面上明示并取得授权，音频默认保留 30 天后自动清理。
 - 学生端录音依赖浏览器麦克风权限，需在 HTTPS 或 localhost 下运行。
-- 打包为移动端安装包需接入 Capacitor 并准备 Android SDK，当前以浏览器演示为主。
