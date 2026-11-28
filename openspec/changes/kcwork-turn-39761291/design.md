@@ -69,3 +69,29 @@ apps/mobile
 - 安全区最终表现依赖真机，浏览器无法完全模拟；厂商 ROM 的边到边实现可能略有差异。
 - 真机访问后端需要手机与后端同一局域网，演示前需确认网络可达。
 - 键盘遮挡输入框、字号是否覆盖完整设计稿基准，列为待定项，不影响本次结构。
+
+## 真机网络策略：混合内容与 cleartext
+
+首次真机验证时首页报「无法连接后台服务」，设备日志给出原因：页面源为 `https://localhost`（Capacitor 的 `server.androidScheme` 默认 `https`），而演示后端是局域网 HTTP，请求被判为 mixed content 直接阻断。
+
+机制与证据：
+
+- `@capacitor/android` 的 `Bridge.java:605-609` 仅在 `isMixedContentAllowed()` 为真时设置 `MIXED_CONTENT_ALWAYS_ALLOW`，`android.allowMixedContent` 默认 `false`。
+- API 28 起 cleartext HTTP 默认禁止；`@capacitor/cli` 的 `server.cleartext` 只作用于 cordova 插件清单，应用自身的放行需要清单声明 `android:usesCleartextTraffic="true"`。
+
+采用的处理：`apps/mobile/capacitor.config.ts` 打开 `android.allowMixedContent`，`AndroidManifest.xml` 声明 `android:usesCleartextTraffic="true"`。两项均标注仅用于本地演示；正式发布应把基地址换成 HTTPS 并移除，届时无需任何放行。
+
+复验方式：`adb logcat` 中不再出现 Mixed Content 阻断，且首页渲染出课程列表。
+
+补充观察：设备日志中存在 `E/Capacitor/Console: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')`，来自 `@capacitor/android` 的 `SystemBars.injectSafeAreaCSS()`——它在 `document.documentElement` 尚未建立时执行注入。该报错不影响本方案的取值方式：安全区尺寸统一用 WebView 原生的 `env(safe-area-inset-*)`（配合 `viewport-fit=cover`），不依赖 Capacitor 注入的 `--safe-area-inset-*` 变量。
+
+## 录音权限：为什么授权了仍被判为拒绝
+
+真机上出现「允许了麦克风却提示授权被拒」。原因是 WebView 的录音权限请求需要两条系统权限同时具备：
+
+- `@capacitor/android` 的 `BridgeWebChromeClient.java:107-110` 在收到 `AUDIO_CAPTURE` 请求时，把 `MODIFY_AUDIO_SETTINGS` 与 `RECORD_AUDIO` 一起提交给系统；
+- 结果判定为「全部授予才放行」（同文件 `59-66`），任一条为 false 就调用 `request.deny()`；
+- 此前清单只声明了 `RECORD_AUDIO`，未声明的 `MODIFY_AUDIO_SETTINGS` 会被系统直接判为拒绝，于是整体判定为未授予，`getUserMedia` 抛 `NotAllowedError`，前端按既有分类提示「授权被拒」。
+- 设备日志印证：`cr_media: Requires MODIFY_AUDIO_SETTINGS and RECORD_AUDIO. No audio device will be available for recording`。
+
+处理：清单补声明 `MODIFY_AUDIO_SETTINGS`，前端分类逻辑无需改动。已授予系统权限的场景下不再重复弹窗。

@@ -81,3 +81,41 @@
 
 - **WHEN** 在 420dp 及以上宽度机型上打开答疑页
 - **THEN** 回答卡片宽度自适应，不出现过度留白或横向滚动
+
+### Requirement: 真机 WebView 网络策略放行
+
+学生端 SHALL 保证真机 WebView 能从本地页面源访问演示用后端地址：页面源为 `https://localhost` 时 SHALL 放行混合内容，SHALL 放行 cleartext HTTP 流量。该放行 MUST 仅服务于本地演示，正式发布使用 HTTPS 基地址时 MUST NOT 依赖它。
+
+#### Scenario: 真机包加载到课堂数据
+
+- **WHEN** 以局域网 HTTP 地址为接口基地址构建安装包，且该地址上的后端正在运行
+- **THEN** 首页渲染出班级与课程列表，且设备日志中不出现混合内容阻断记录
+
+#### Scenario: 后端不可达时仍可恢复
+
+- **WHEN** 放行生效但后端未运行或不可达
+- **THEN** 页面显示加载失败与重试入口，重试可在后端恢复后取到数据
+
+#### Scenario: 正式发布不依赖放行
+
+- **WHEN** 以 HTTPS 基地址构建正式包
+- **THEN** 无需启用混合内容放行与 cleartext 放行，接口请求正常完成
+
+### Requirement: 录音权限声明完整
+
+移动端打包配置 SHALL 声明 WebView 录音所需的全部系统权限（`RECORD_AUDIO` 与 `MODIFY_AUDIO_SETTINGS`）。在系统已授予麦克风的前提下，录音请求 MUST 被放行并立即开始录制，此时 MUST NOT 出现「授权被拒」提示；已在系统授予权限时再次进入录制页 MUST NOT 重复弹窗。
+
+#### Scenario: 系统授权后立即开始录音
+
+- **WHEN** 学生在系统弹窗中允许麦克风后回到录制页并点击「开始录制」
+- **THEN** 开始录音且计时持续递增，界面不出现「需要麦克风权限」的拒绝提示
+
+#### Scenario: 已有授权时不重复弹窗
+
+- **WHEN** 系统此前已授予麦克风，学生再次进入录制页点击「开始录制」
+- **THEN** 不弹出系统授权窗口，直接开始录音
+
+#### Scenario: 声明缺一不可
+
+- **WHEN** 打包配置只声明 `RECORD_AUDIO` 而未声明 `MODIFY_AUDIO_SETTINGS`
+- **THEN** 即使系统已授予麦克风，WebView 录音请求仍会被拒绝并被误报为「授权被拒」，该状态 MUST 视为配置缺陷
