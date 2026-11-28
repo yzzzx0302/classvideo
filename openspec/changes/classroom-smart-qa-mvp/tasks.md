@@ -2,7 +2,7 @@
 
 ## 0. 项目骨架
 - [x] 创建 monorepo（npm workspaces）：apps/mobile、apps/admin、server、packages/shared
-- [ ] 配置 ESLint、Prettier（TypeScript 已配置）
+- [x] 配置 ESLint、Prettier（TypeScript 已配置）
 - [x] packages/shared 定义共享类型与 API 契约
 
 ## 1. 后端（NestJS + mock）

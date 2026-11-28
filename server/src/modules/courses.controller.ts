@@ -51,10 +51,7 @@ export class CoursesController {
   }
 
   @Post(':id/marks')
-  addMark(
-    @Param('id') id: string,
-    @Body() body: { studentId?: string; timestampSec?: number; chunkId?: string },
-  ) {
+  addMark(@Param('id') id: string, @Body() body: { studentId?: string; timestampSec?: number; chunkId?: string }) {
     const mark: Mark = {
       id: randomUUID(),
       courseId: id,

@@ -1,18 +1,5 @@
 import { createApp } from 'vue';
-import {
-  Button,
-  Cell,
-  CellGroup,
-  Empty,
-  Field,
-  Icon,
-  Loading,
-  NavBar,
-  Progress,
-  Tabbar,
-  TabbarItem,
-  Tag,
-} from 'vant';
+import { Button, Cell, CellGroup, Empty, Field, Icon, Loading, NavBar, Progress, Tabbar, TabbarItem, Tag } from 'vant';
 import 'vant/lib/index.css';
 import App from './App.vue';
 import { router } from './router';

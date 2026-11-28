@@ -1,13 +1,4 @@
-import {
-  Answer,
-  ApiRoutes,
-  ClassRoom,
-  Course,
-  Mark,
-  Question,
-  QuestionWithAnswers,
-  RecordingChunk,
-} from '@cqa/shared';
+import { Answer, ApiRoutes, ClassRoom, Course, Mark, Question, QuestionWithAnswers, RecordingChunk } from '@cqa/shared';
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -27,10 +18,8 @@ export const api = {
   getMarks: (courseId: string) => request<Mark[]>(ApiRoutes.marks(courseId)),
   createMark: (courseId: string, payload: { studentId: string; timestampSec: number; chunkId?: string }) =>
     request<Mark>(ApiRoutes.marks(courseId), { method: 'POST', body: JSON.stringify(payload) }),
-  uploadChunk: (
-    courseId: string,
-    payload: { seq: number; startSec: number; endSec: number; path?: string },
-  ) => request<RecordingChunk>(ApiRoutes.chunks(courseId), { method: 'POST', body: JSON.stringify(payload) }),
+  uploadChunk: (courseId: string, payload: { seq: number; startSec: number; endSec: number; path?: string }) =>
+    request<RecordingChunk>(ApiRoutes.chunks(courseId), { method: 'POST', body: JSON.stringify(payload) }),
   getQuestions: (markId: string) => request<QuestionWithAnswers[]>(ApiRoutes.markQuestions(markId)),
   ask: (markId: string, payload: { studentId: string; text: string }) =>
     request<{ question: Question; answer: Answer }>(ApiRoutes.markQuestions(markId), {

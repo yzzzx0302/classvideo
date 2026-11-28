@@ -11,9 +11,20 @@
     "build:shared": "tsc -p packages/shared",
     "dev:server": "npm run dev -w server",
     "dev:mobile": "npm run dev -w apps/mobile",
-    "dev:admin": "npm run dev -w apps/admin"
+    "dev:admin": "npm run dev -w apps/admin",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "typescript": "^5.6.3"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-vue": "^10.12.1",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.74.0"
   }
 }

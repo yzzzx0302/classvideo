@@ -12,8 +12,7 @@ const KB: KbEntry[] = [
   {
     keywords: ['对称轴', '二次函数', '顶点', '配方'],
     conclusion: '二次函数的对称轴是 x = -b/(2a)。',
-    reasoning:
-      '把 y = ax² + bx + c 配方成 y = a(x + b/2a)² + …，括号内为 0 时取到最值，所以 x = -b/(2a)。',
+    reasoning: '把 y = ax² + bx + c 配方成 y = a(x + b/2a)² + …，括号内为 0 时取到最值，所以 x = -b/(2a)。',
     pitfall: '别把 -b/(2a) 写成 b/(2a)，符号最容易丢。',
   },
   {

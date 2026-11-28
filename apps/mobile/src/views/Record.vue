@@ -9,36 +9,20 @@
     </div>
 
     <div class="actions">
-      <van-button v-if="!recording" type="primary" block :disabled="!course" @click="onStart">
-        开始录制
-      </van-button>
+      <van-button v-if="!recording" type="primary" block :disabled="!course" @click="onStart"> 开始录制 </van-button>
       <template v-else>
         <van-button v-if="!paused" type="warning" block @click="pause">暂停</van-button>
         <van-button v-else type="primary" block @click="resume">继续</van-button>
       </template>
-      <van-button
-        type="success"
-        block
-        style="margin-top: 12px"
-        :disabled="!recording"
-        @click="onMark"
-      >
+      <van-button type="success" block style="margin-top: 12px" :disabled="!recording" @click="onMark">
         标记疑问（{{ formatted }}）
       </van-button>
-      <van-button v-if="recording" type="danger" block style="margin-top: 12px" @click="onStop">
-        结束录制
-      </van-button>
+      <van-button v-if="recording" type="danger" block style="margin-top: 12px" @click="onStop"> 结束录制 </van-button>
     </div>
 
     <van-cell-group inset style="margin-top: 16px">
       <van-cell title="本次标记" :value="marks.length + ' 个'" />
-      <van-cell
-        v-for="m in marks"
-        :key="m.id"
-        :title="'⏱ ' + fmt(m.timestampSec)"
-        is-link
-        @click="goQa(m.id)"
-      />
+      <van-cell v-for="m in marks" :key="m.id" :title="'⏱ ' + fmt(m.timestampSec)" is-link @click="goQa(m.id)" />
     </van-cell-group>
     <van-empty v-if="!marks.length" description="还没有标记，听到不懂的地方点上面的按钮" />
   </div>

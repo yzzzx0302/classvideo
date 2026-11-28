@@ -44,8 +44,7 @@ const db: Db = load();
 
 export const store = {
   getClasses: (): ClassRoom[] => db.classes,
-  getCourses: (classId?: string): Course[] =>
-    classId ? db.courses.filter((c) => c.classId === classId) : db.courses,
+  getCourses: (classId?: string): Course[] => (classId ? db.courses.filter((c) => c.classId === classId) : db.courses),
   getCourse: (id: string): Course | undefined => db.courses.find((c) => c.id === id),
   addChunk: (chunk: RecordingChunk): RecordingChunk => {
     db.chunks.push(chunk);
@@ -73,6 +72,5 @@ export const store = {
     save(db);
     return a;
   },
-  getAnswersByQuestion: (questionId: string): Answer[] =>
-    db.answers.filter((a) => a.questionId === questionId),
+  getAnswersByQuestion: (questionId: string): Answer[] => db.answers.filter((a) => a.questionId === questionId),
 };

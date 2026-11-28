@@ -9,9 +9,7 @@
           <div class="layer"><span class="tag tag-1">结论</span>{{ a.conclusion }}</div>
           <div class="layer"><span class="tag tag-2">依据</span>{{ a.reasoning }}</div>
           <div class="layer"><span class="tag tag-3">易错点</span>{{ a.pitfall }}</div>
-          <div v-if="a.citations.length" class="cite">
-            出处：{{ a.citations.map((c) => c.title).join('；') }}
-          </div>
+          <div v-if="a.citations.length" class="cite">出处：{{ a.citations.map((c) => c.title).join('；') }}</div>
         </div>
       </div>
       <van-empty v-if="!items.length" description="还没有提问，输入你的疑问试试" />
