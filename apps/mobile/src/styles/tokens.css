@@ -1,0 +1,19 @@
+:root {
+  /* 安全区：适配 Android 边到边显示与手势导航 */
+  --cqa-safe-top: env(safe-area-inset-top, 0px);
+  --cqa-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* 布局尺寸 */
+  --cqa-tabbar-height: 50px;
+  --cqa-space-xs: 4px;
+  --cqa-space-sm: 8px;
+  --cqa-space-md: clamp(10px, 3.2vw, 14px);
+  --cqa-space-lg: clamp(14px, 4.5vw, 20px);
+  --cqa-radius-md: 10px;
+  --cqa-radius-lg: 12px;
+
+  /* 文字尺寸 */
+  --cqa-font-note: clamp(12px, 3.2vw, 13px);
+  --cqa-font-body: clamp(14px, 3.8vw, 15px);
+  --cqa-timer-size: clamp(32px, 11vw, 42px);
+}

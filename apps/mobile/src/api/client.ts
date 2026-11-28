@@ -1,10 +1,26 @@
 import { Answer, ApiRoutes, ClassRoom, Course, Mark, Question, QuestionWithAnswers, RecordingChunk } from '@cqa/shared';
 
+const NETWORK_ERROR_MESSAGE = '无法连接后台服务，请检查网络或后台地址';
+
+export function resolveApiBase(): string {
+  const base = import.meta.env.VITE_API_BASE;
+  return typeof base === 'string' ? base.replace(/\/+$/, '') : '';
+}
+
+export function resolveRequestUrl(url: string): string {
+  return resolveApiBase() + url;
+}
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    headers: { 'Content-Type': 'application/json' },
-    ...init,
-  });
+  let res: Response;
+  try {
+    res = await fetch(resolveRequestUrl(url), {
+      headers: { 'Content-Type': 'application/json' },
+      ...init,
+    });
+  } catch {
+    throw new Error(NETWORK_ERROR_MESSAGE);
+  }
   if (!res.ok) {
     throw new Error('request failed: ' + res.status);
   }

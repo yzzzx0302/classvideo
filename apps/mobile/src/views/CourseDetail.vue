@@ -1,13 +1,16 @@
 <template>
   <div>
     <van-nav-bar title="课程详情" left-arrow @click-left="router.back()" />
-    <van-cell-group inset style="margin-top: 12px">
+    <van-empty v-if="error" :description="error">
+      <van-button type="primary" size="small" @click="load">重试</van-button>
+    </van-empty>
+    <van-cell-group v-if="!error" inset style="margin-top: var(--cqa-space-md)">
       <van-cell title="课程" :value="course?.title || ''" />
       <van-cell title="日期" :value="course?.date || ''" />
       <van-cell title="标记数" :value="marks.length + ' 个'" />
     </van-cell-group>
 
-    <div class="timeline">
+    <div v-if="!error" class="timeline">
       <div v-for="m in marks" :key="m.id" class="node" @click="goQa(m.id)">
         <div class="dot" />
         <div class="body">
@@ -41,42 +44,52 @@ function goQa(markId: string): void {
   router.push('/qa/' + markId);
 }
 
-onMounted(async () => {
+const error = ref('');
+
+async function load(): Promise<void> {
   const id = String(route.params.id);
-  course.value = await api.getCourse(id);
-  marks.value = await api.getMarks(id);
-});
+  error.value = '';
+  try {
+    const [detail, markList] = await Promise.all([api.getCourse(id), api.getMarks(id)]);
+    course.value = detail;
+    marks.value = markList;
+  } catch (e) {
+    error.value = '加载失败，请检查网络或后台地址：' + (e as Error).message;
+  }
+}
+
+onMounted(load);
 </script>
 
 <style scoped>
 .timeline {
-  padding: 8px 16px;
+  padding: var(--cqa-space-sm) var(--cqa-space-lg);
 }
 .node {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 12px 0;
+  gap: var(--cqa-space-md);
+  padding: var(--cqa-space-md) 0;
 }
 .dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: #1989fa;
-  margin-top: 6px;
+  margin-top: var(--cqa-space-xs);
 }
 .body {
   background: #fff;
   flex: 1;
-  border-radius: 10px;
-  padding: 10px 12px;
+  border-radius: var(--cqa-radius-md);
+  padding: var(--cqa-space-sm) var(--cqa-space-md);
 }
 .time {
   font-weight: 600;
 }
 .hint {
   color: #969799;
-  font-size: 12px;
-  margin-top: 4px;
+  font-size: var(--cqa-font-note);
+  margin-top: var(--cqa-space-xs);
 }
 </style>

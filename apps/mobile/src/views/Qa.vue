@@ -2,7 +2,11 @@
   <div>
     <van-nav-bar title="答疑" left-arrow @click-left="router.back()" />
 
-    <div class="list">
+    <van-empty v-if="error" :description="error">
+      <van-button type="primary" size="small" @click="load">重试</van-button>
+    </van-empty>
+
+    <div v-if="!error" class="list">
       <div v-for="item in items" :key="item.question.id" class="qa">
         <div class="q">Q：{{ item.question.text }}</div>
         <div v-for="a in item.answers" :key="a.id" class="a">
@@ -34,9 +38,15 @@ const router = useRouter();
 const text = ref('');
 const loading = ref(false);
 const items = ref<QuestionWithAnswers[]>([]);
+const error = ref('');
 
 async function load(): Promise<void> {
-  items.value = await api.getQuestions(String(route.params.markId));
+  error.value = '';
+  try {
+    items.value = await api.getQuestions(String(route.params.markId));
+  } catch (e) {
+    error.value = '加载失败，请检查网络或后台地址：' + (e as Error).message;
+  }
 }
 
 async function submit(): Promise<void> {
@@ -65,30 +75,30 @@ onMounted(load);
 
 <style scoped>
 .list {
-  padding: 12px;
-  padding-bottom: 70px;
+  padding: var(--cqa-space-md);
+  padding-bottom: calc(var(--cqa-tabbar-height) + var(--cqa-safe-bottom) + var(--cqa-space-lg));
 }
 .qa {
   background: #fff;
-  border-radius: 12px;
-  padding: 12px;
-  margin-bottom: 12px;
+  border-radius: var(--cqa-radius-lg);
+  padding: var(--cqa-space-md);
+  margin-bottom: var(--cqa-space-md);
 }
 .q {
   font-weight: 600;
-  margin-bottom: 8px;
+  margin-bottom: var(--cqa-space-sm);
 }
 .layer {
-  margin: 8px 0;
+  margin: var(--cqa-space-sm) 0;
   line-height: 1.6;
-  font-size: 14px;
+  font-size: var(--cqa-font-body);
 }
 .tag {
   display: inline-block;
-  font-size: 12px;
+  font-size: var(--cqa-font-note);
   border-radius: 4px;
   padding: 1px 6px;
-  margin-right: 6px;
+  margin-right: var(--cqa-space-xs);
   color: #fff;
 }
 .tag-1 {
@@ -102,19 +112,19 @@ onMounted(load);
 }
 .cite {
   color: #969799;
-  font-size: 12px;
-  margin-top: 6px;
+  font-size: var(--cqa-font-note);
+  margin-top: var(--cqa-space-xs);
 }
 .input-bar {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 50px;
+  bottom: calc(var(--cqa-tabbar-height) + var(--cqa-safe-bottom));
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--cqa-space-sm);
   background: #fff;
-  padding: 8px 12px;
+  padding: var(--cqa-space-sm) var(--cqa-space-md);
   border-top: 1px solid #ebedf0;
 }
 </style>

@@ -1,10 +1,13 @@
 <template>
   <div>
     <van-nav-bar title="课间智录" />
-    <van-cell-group inset style="margin-top: 12px">
+    <van-empty v-if="error" :description="error">
+      <van-button type="primary" size="small" @click="load">重试</van-button>
+    </van-empty>
+    <van-cell-group v-if="!error" inset style="margin-top: var(--cqa-space-md)">
       <van-cell title="我的课程" :value="courses.length + ' 门'" />
     </van-cell-group>
-    <van-cell-group inset style="margin-top: 12px">
+    <van-cell-group v-if="!error" inset style="margin-top: var(--cqa-space-md)">
       <van-cell
         v-for="c in courses"
         :key="c.id"
@@ -14,7 +17,7 @@
         @click="open(c)"
       />
     </van-cell-group>
-    <van-empty v-if="!courses.length" description="暂无课程" />
+    <van-empty v-if="!error && !courses.length" description="暂无课程" />
   </div>
 </template>
 
@@ -37,8 +40,18 @@ function open(c: Course): void {
   router.push('/course/' + c.id);
 }
 
-onMounted(async () => {
-  classes.value = await api.getClasses();
-  courses.value = await api.getCourses();
-});
+const error = ref('');
+
+async function load(): Promise<void> {
+  error.value = '';
+  try {
+    const [classList, courseList] = await Promise.all([api.getClasses(), api.getCourses()]);
+    classes.value = classList;
+    courses.value = courseList;
+  } catch (e) {
+    error.value = '加载失败，请检查网络或后台地址：' + (e as Error).message;
+  }
+}
+
+onMounted(load);
 </script>

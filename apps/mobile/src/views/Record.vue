@@ -14,13 +14,15 @@
         <van-button v-if="!paused" type="warning" block @click="pause">暂停</van-button>
         <van-button v-else type="primary" block @click="resume">继续</van-button>
       </template>
-      <van-button type="success" block style="margin-top: 12px" :disabled="!recording" @click="onMark">
+      <van-button type="success" block style="margin-top: var(--cqa-space-md)" :disabled="!recording" @click="onMark">
         标记疑问（{{ formatted }}）
       </van-button>
-      <van-button v-if="recording" type="danger" block style="margin-top: 12px" @click="onStop"> 结束录制 </van-button>
+      <van-button v-if="recording" type="danger" block style="margin-top: var(--cqa-space-md)" @click="onStop">
+        结束录制
+      </van-button>
     </div>
 
-    <van-cell-group inset style="margin-top: 16px">
+    <van-cell-group inset style="margin-top: var(--cqa-space-lg)">
       <van-cell title="本次标记" :value="marks.length + ' 个'" />
       <van-cell v-for="m in marks" :key="m.id" :title="'⏱ ' + fmt(m.timestampSec)" is-link @click="goQa(m.id)" />
     </van-cell-group>
@@ -31,10 +33,10 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { showToast } from 'vant';
+import { showDialog, showToast } from 'vant';
 import { Course, Mark } from '@cqa/shared';
 import { api, currentStudentId } from '../api/client';
-import { useRecorder } from '../composables/useRecorder';
+import { classifyRecorderError, useRecorder } from '../composables/useRecorder';
 import { createUploadQueue, UploadQueueState } from '../composables/uploadQueue';
 
 const router = useRouter();
@@ -77,7 +79,12 @@ async function onStart(): Promise<void> {
     await start();
     showToast('开始录制');
   } catch (e) {
-    showToast('无法开始录制：' + (e as Error).message);
+    const error = classifyRecorderError(e);
+    if (error.kind === 'permission-denied') {
+      showDialog({ title: '需要麦克风权限', message: error.message });
+      return;
+    }
+    showToast(error.message);
   }
 }
 
@@ -105,10 +112,16 @@ function handleOnline(): void {
 }
 
 onMounted(async () => {
-  if (!supported.value) showToast('当前浏览器不支持录音，可用桌面浏览器演示');
+  if (!supported.value) {
+    showToast('当前环境不支持录音，请使用支持录音的浏览器或真机 App');
+  }
   window.addEventListener('online', handleOnline);
-  const list = await api.getCourses();
-  course.value = list[0] ?? null;
+  try {
+    const list = await api.getCourses();
+    course.value = list[0] ?? null;
+  } catch (e) {
+    showToast('加载课程失败：' + (e as Error).message);
+  }
 });
 
 onUnmounted(() => {
@@ -119,23 +132,23 @@ onUnmounted(() => {
 <style scoped>
 .panel {
   background: #fff;
-  margin: 12px;
-  padding: 20px;
-  border-radius: 12px;
+  margin: var(--cqa-space-md);
+  padding: var(--cqa-space-lg);
+  border-radius: var(--cqa-radius-lg);
   text-align: center;
 }
 .timer {
-  font-size: 40px;
+  font-size: var(--cqa-timer-size);
   font-weight: 600;
   color: #1989fa;
   font-variant-numeric: tabular-nums;
 }
 .meta {
   color: #969799;
-  font-size: 13px;
-  margin-top: 6px;
+  font-size: var(--cqa-font-note);
+  margin-top: var(--cqa-space-xs);
 }
 .actions {
-  padding: 0 12px;
+  padding: 0 var(--cqa-space-md);
 }
 </style>

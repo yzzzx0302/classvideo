@@ -5,6 +5,37 @@ export interface RecorderOptions {
   onChunk?: (blob: Blob, seq: number, startSec: number, endSec: number) => void;
 }
 
+export type RecorderErrorKind = 'unsupported' | 'permission-denied' | 'unknown';
+
+export interface RecorderError extends Error {
+  kind: RecorderErrorKind;
+}
+
+export function createRecorderError(kind: RecorderErrorKind, message: string): RecorderError {
+  const error = new Error(message) as RecorderError;
+  error.kind = kind;
+  return error;
+}
+
+function errorName(error: unknown): string {
+  if (typeof error === 'object' && error !== null && 'name' in error) {
+    const name = (error as { name?: unknown }).name;
+    if (typeof name === 'string') return name;
+  }
+  return '';
+}
+
+export function classifyRecorderError(error: unknown): RecorderError {
+  if (error instanceof Error && 'kind' in error) {
+    return error as RecorderError;
+  }
+  const name = errorName(error);
+  if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+    return createRecorderError('permission-denied', '麦克风权限被拒绝，请在系统设置中允许本应用使用麦克风后重试');
+  }
+  return createRecorderError('unknown', error instanceof Error ? error.message : '录音启动失败，请重试');
+}
+
 export function useRecorder(options: RecorderOptions = {}) {
   const chunkSeconds = options.chunkSeconds ?? 30;
   const recording = ref(false);
@@ -45,8 +76,14 @@ export function useRecorder(options: RecorderOptions = {}) {
   }
 
   async function start(): Promise<void> {
-    if (!supported.value) throw new Error('当前浏览器不支持录音');
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (!supported.value) {
+      throw createRecorderError('unsupported', '当前环境不支持录音，请使用支持录音的浏览器或真机 App');
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (error) {
+      throw classifyRecorderError(error);
+    }
     const mimeType = pickMimeType();
     recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
 

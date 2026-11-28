@@ -16,6 +16,20 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 #app {
-  padding-bottom: 50px;
+  padding-bottom: calc(var(--cqa-tabbar-height) + var(--cqa-safe-bottom));
+}
+
+/* 顶部导航：为状态栏留白，左右操作区仍保持在内容行内 */
+.van-nav-bar {
+  padding-top: var(--cqa-safe-top);
+}
+.van-nav-bar .van-nav-bar__left,
+.van-nav-bar .van-nav-bar__right {
+  top: var(--cqa-safe-top);
+}
+
+/* 底部标签栏：避让手势条 */
+.van-tabbar {
+  padding-bottom: var(--cqa-safe-bottom);
 }
 </style>
