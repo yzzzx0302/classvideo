@@ -41,6 +41,39 @@ describe('接口基地址', () => {
   it('响应异常时保留状态码信息', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 500 })));
 
-    await expect(api.getClasses()).rejects.toThrow('request failed: 500');
+    await expect(api.getClasses()).rejects.toThrow('服务端错误（500）');
+  });
+
+  it('优先使用服务端返回的错误说明', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: '一个分组最多 3 个片段' }), { status: 400 })),
+    );
+
+    await expect(api.getClasses()).rejects.toThrow('一个分组最多 3 个片段');
+  });
+
+  it('配置多个候选地址时按顺序回退到可用的一个', async () => {
+    vi.stubEnv('VITE_API_BASE', 'http://10.0.0.9:3100,http://192.168.1.10:3100');
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValue(new Response('[]', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await api.getClasses();
+
+    const urls = fetchMock.mock.calls.map((call) => call[0]);
+    expect(urls).toContain('http://10.0.0.9:3100/api/classes');
+    expect(urls).toContain('http://192.168.1.10:3100/api/classes');
+  });
+
+  it('HTTP 错误不回退到下一个候选地址', async () => {
+    vi.stubEnv('VITE_API_BASE', 'http://10.0.0.9:3100,http://192.168.1.10:3100');
+    const fetchMock = vi.fn().mockResolvedValue(new Response('', { status: 500 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(api.getClasses()).rejects.toThrow('服务端错误（500）');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

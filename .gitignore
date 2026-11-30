@@ -22,6 +22,7 @@ venv/
 
 # mock 数据（运行时生成，不入库）
 **/data/db.json
+**/data/audio/
 
 # 系统与编辑器
 .DS_Store

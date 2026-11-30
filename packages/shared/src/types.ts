@@ -42,6 +42,7 @@ export interface Question {
   studentId: string;
   text: string;
   createdAt: string;
+  clipGroupId?: string;
 }
 
 export interface Citation {
@@ -49,6 +50,9 @@ export interface Citation {
   title: string;
   page?: string;
   url?: string;
+  clipId?: string;
+  startSec?: number;
+  endSec?: number;
 }
 
 export interface Answer {
@@ -64,4 +68,38 @@ export interface Answer {
 export interface QuestionWithAnswers {
   question: Question;
   answers: Answer[];
+}
+
+export type TranscriptionStatus = 'processing' | 'done' | 'failed' | 'placeholder';
+
+export interface Clip {
+  id: string;
+  courseId: string;
+  markId?: string;
+  studentId: string;
+  startSec: number;
+  endSec: number;
+  actualStartSec: number;
+  actualEndSec: number;
+  status: TranscriptionStatus;
+  text: string;
+  editedText?: string;
+  provider: string;
+  error?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ClipGroup {
+  id: string;
+  courseId: string;
+  studentId: string;
+  name?: string;
+  clipIds: string[];
+  createdAt: string;
+}
+
+export interface ClipGroupDetail {
+  group: ClipGroup;
+  clips: Clip[];
 }

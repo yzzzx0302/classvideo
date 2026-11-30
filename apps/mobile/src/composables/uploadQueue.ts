@@ -2,6 +2,7 @@ export interface ChunkPayload {
   seq: number;
   startSec: number;
   endSec: number;
+  blob?: Blob;
 }
 
 export interface UploadQueueState {

@@ -40,4 +40,6 @@
 - [x] 定位阻断原因：页面源为 `https://localhost`，请求局域网 HTTP 后端被判为 mixed content 阻断
 - [x] 放行混合内容（`android.allowMixedContent`）与 cleartext（清单 `android:usesCleartextTraffic="true"`）
 - [x] 重打包、安装并复验：混合内容由 blocked 降为 warning，接口请求完成且首页取到数据
+- [x] 演示期寻址改为多候选地址并实测：客户端按逗号分隔的顺序尝试、网络层失败自动回退；USB 反代 `localhost:3100` 生效，真机课程详情页取到数据
+- [x] 系统返回手势在 WebView 历史里回退（`MainActivity` 注册 `OnBackPressedCallback`，兼容 targetSdk 36 的预测性返回），子页面不再一滑就退出应用
 - [ ] 正式发布改为 HTTPS 基地址，并移除上述两项放行

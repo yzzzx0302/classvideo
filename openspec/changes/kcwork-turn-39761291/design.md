@@ -85,6 +85,16 @@ apps/mobile
 
 补充观察：设备日志中存在 `E/Capacitor/Console: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')`，来自 `@capacitor/android` 的 `SystemBars.injectSafeAreaCSS()`——它在 `document.documentElement` 尚未建立时执行注入。该报错不影响本方案的取值方式：安全区尺寸统一用 WebView 原生的 `env(safe-area-inset-*)`（配合 `viewport-fit=cover`），不依赖 Capacitor 注入的 `--safe-area-inset-*` 变量。
 
+## 演示期接口寻址：多候选地址 + USB 反代
+
+现象：把局域网地址烘进安装包后，电脑一旦换网络（实测从 `192.168.43.42` 变为 `10.216.99.33`），手机仍停在热点网段，两端互不可达，App 表现为一直「加载中」。
+
+处理：
+
+- `VITE_API_BASE` 支持逗号分隔的多个候选地址，客户端按顺序尝试，**仅网络层失败**时切换到下一个（HTTP 错误说明地址正确，直接反馈，不再回退）。
+- 演示默认把 `http://localhost:3100` 放在首位，配合 `adb reverse tcp:3100 tcp:3100` 走 USB 通道，不再依赖 Wi-Fi 网段；局域网地址作为后续候选，拔掉 USB 时仍有机会命中。
+- 附带确认：Chrome 不把 `http://localhost` 视为混合内容，因此该路径下设备日志不再出现 Mixed Content 记录。
+
 ## 录音权限：为什么授权了仍被判为拒绝
 
 真机上出现「允许了麦克风却提示授权被拒」。原因是 WebView 的录音权限请求需要两条系统权限同时具备：

@@ -60,8 +60,8 @@ const uploadQueue = createUploadQueue(
 
 const { recording, paused, elapsed, supported, start, pause, resume, stop } = useRecorder({
   chunkSeconds: 30,
-  onChunk: (_blob, seq, startSec, endSec) => {
-    uploadQueue.enqueue({ seq, startSec, endSec });
+  onChunk: (blob, seq, startSec, endSec) => {
+    uploadQueue.enqueue({ seq, startSec, endSec, blob });
   },
 });
 

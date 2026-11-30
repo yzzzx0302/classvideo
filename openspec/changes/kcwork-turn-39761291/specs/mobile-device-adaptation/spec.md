@@ -119,3 +119,22 @@
 
 - **WHEN** 打包配置只声明 `RECORD_AUDIO` 而未声明 `MODIFY_AUDIO_SETTINGS`
 - **THEN** 即使系统已授予麦克风，WebView 录音请求仍会被拒绝并被误报为「授权被拒」，该状态 MUST 视为配置缺陷
+
+### Requirement: 系统返回手势回退页面
+
+学生端 SHALL 让 Android 的返回手势与返回键**先在页面历史里回退一页**，仅在最外层页面时才退出应用；页面内顶部导航的返回按钮行为 MUST 保持一致。实现 MUST 兼容 `targetSdk 36` 的预测性返回（使用 `OnBackPressedDispatcher` 注册回调，而非仅覆写 `onBackPressed()`）。
+
+#### Scenario: 子页面使用返回手势
+
+- **WHEN** 学生在课程详情、片段与识别、分组等子页面使用系统返回手势或返回键
+- **THEN** 回到上一个页面，应用不退出
+
+#### Scenario: 最外层页面使用返回手势
+
+- **WHEN** 学生已经在首页（最外层）使用系统返回手势
+- **THEN** 应用退出回到桌面
+
+#### Scenario: 与页面内返回按钮一致
+
+- **WHEN** 学生点击顶部导航的返回箭头
+- **THEN** 行为与系统返回手势一致（回退一页，不退出应用）

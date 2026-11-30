@@ -1,0 +1,6 @@
+fastapi>=0.115
+uvicorn>=0.30
+python-multipart>=0.0.9
+faster-whisper>=1.0
+# faster-whisper 1.2 与 av 19 不兼容（av.open 少了 metadata_errors 参数）
+av>=16,<19

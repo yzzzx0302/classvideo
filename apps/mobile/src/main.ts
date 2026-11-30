@@ -1,5 +1,19 @@
 import { createApp } from 'vue';
-import { Button, Cell, CellGroup, Empty, Field, Icon, Loading, NavBar, Progress, Tabbar, TabbarItem, Tag } from 'vant';
+import {
+  Button,
+  Cell,
+  CellGroup,
+  Empty,
+  Field,
+  Icon,
+  Loading,
+  NavBar,
+  Progress,
+  Slider,
+  Tabbar,
+  TabbarItem,
+  Tag,
+} from 'vant';
 import 'vant/lib/index.css';
 import './styles/tokens.css';
 import App from './App.vue';
@@ -16,6 +30,7 @@ createApp(App)
   .use(Loading)
   .use(NavBar)
   .use(Progress)
+  .use(Slider)
   .use(Tabbar)
   .use(TabbarItem)
   .use(Tag)
